@@ -107,6 +107,7 @@ PS3, PS4 and Wii (with adapter) guitars usually show up as normal game controlle
 | What you see | What to do |
 |---|---|
 | "Could not verify FretOS" and no way to open it | Follow [Step 3](#step-3-open-fretos). On macOS 15 or newer, the **Open Anyway** button is in **System Settings > Privacy & Security**. |
+| FretOS quit unexpectedly | Make sure you open FretOS from **Applications**, not from Downloads. If you open it from Downloads, macOS runs a temporary copy that crashes when the original file is moved or deleted. |
 | **ALLOW KEYSTROKES** won't go away | Open **System Settings > Privacy & Security > Accessibility**. Click FretOS, click **–** to remove it, then click the yellow button in FretOS again and turn it back on. |
 | Stopped working after updating from 1.1 or older | Same fix as above. From 1.2.0 on, updates keep the permission. |
 | **PLUG IN YOUR GUITAR** but it's plugged in | Unplug it and plug it back in. Try a different USB port or adapter. Close any other app that might be using the guitar. |
