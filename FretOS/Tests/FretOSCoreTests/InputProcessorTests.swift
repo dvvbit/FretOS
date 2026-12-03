@@ -149,6 +149,32 @@ final class InputProcessorTests: XCTestCase {
         XCTAssertEqual(p.process(r([.green]), now: 1.01), [up(A), down(Z)])
     }
 
+    // Measured on a real X-plorer: fastest real re-strum was 12 ms after release.
+    func testFastRestrumIsTwoStrums() {
+        var events: [KeyEvent] = []
+        events += p.process(r([.strumDown]), now: 1.000)
+        events += p.process(r(), now: 1.030)
+        events += p.process(nil, now: 1.041)
+        events += p.process(r([.strumDown]), now: 1.042)   // 12 ms gap
+        XCTAssertEqual(events, [down(DOWN), up(DOWN), down(DOWN)])
+    }
+
+    // Red → green then strum before the fret debounce runs out: red must be up before the strum.
+    func testStrumFlushesLiftedFretFirst() {
+        let RED: UInt16 = 1
+        let q = InputProcessor(tuning: Tuning(), bindings: [.green: A, .red: RED, .strumDown: DOWN])
+        _ = q.process(r([.red]), now: 1.000)
+        XCTAssertEqual(q.process(r([.green]), now: 1.100), [down(A)])          // red release pending
+        XCTAssertEqual(q.process(r([.green, .strumDown]), now: 1.104), [up(RED), down(DOWN)])
+    }
+
+    func testOldDefaultStrumDebounceMigrates() throws {
+        let old = #"{"strumDebounceMs":20}"#.data(using: .utf8)!
+        XCTAssertEqual(try JSONDecoder().decode(Tuning.self, from: old).strumDebounceMs, Tuning().strumDebounceMs)
+        let custom = #"{"strumDebounceMs":30}"#.data(using: .utf8)!
+        XCTAssertEqual(try JSONDecoder().decode(Tuning.self, from: custom).strumDebounceMs, 30)
+    }
+
     func testUnboundInputSendsNothing() {
         XCTAssertEqual(p.process(r([.guide]), now: 1), [])
         XCTAssertTrue(p.active.contains(.guide))

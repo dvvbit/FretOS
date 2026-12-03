@@ -58,12 +58,20 @@ final class GuitarDevice: @unchecked Sendable {
 
     private func readLoop(_ handle: OpaquePointer, _ epIn: UInt8) {
         var buf = [UInt8](repeating: 0, count: 32)
+        let trace = Trace.shared
+        var lastReturn = Trace.nowMs
         while !stopFlag.value {
             var got: Int32 = 0
             let timeout: UInt32 = pendingRelease() ? 2 : 250
+            let start = Trace.nowMs
             let rc = libusb_interrupt_transfer(handle, epIn, &buf, Int32(buf.count), &got, timeout)
+            let end = Trace.nowMs
+            defer { lastReturn = end }
             if rc == LIBUSB_ERROR_TIMEOUT.rawValue { onTick?(); continue }
             if rc != 0 { return }  // unplugged or failed: caller closes and goes back to searching
+            if trace.enabled && got >= 4 {
+                trace.report(buttons: Int(buf[2]) | Int(buf[3]) << 8, waitMs: end - start, idleMs: start - lastReturn)
+            }
             if let report = RawGuitarReport.parse(Array(buf.prefix(Int(got)))) { onReport?(report) }
             else { onTick?() }
         }

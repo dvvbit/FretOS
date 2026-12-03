@@ -53,6 +53,7 @@ final class Engine: ObservableObject {
     }
 
     func start() {
+        _ = Trace.shared  // opens the trace file now when launched with --trace
         core.permission = Permission.granted
         device.pendingRelease = { [core] in
             var pending = false

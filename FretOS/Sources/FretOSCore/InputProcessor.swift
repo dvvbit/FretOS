@@ -5,7 +5,8 @@ public struct Tuning: Codable, Equatable, Sendable {
     public var whammyThreshold = 10000
     /// Tilt/whammy release once they drop below this fraction of the trigger point.
     public var releaseRatio = 0.85
-    public var strumDebounceMs = 20
+    /// A real X-plorer never bounced in testing (fastest real re-strum: 12 ms), so keep this short.
+    public var strumDebounceMs = 10
     public var otherDebounceMs = 8
     /// Tilt must stay past the trigger this long before star power fires (filters bumps).
     public var tiltHoldMs = 50
@@ -22,6 +23,7 @@ public struct Tuning: Codable, Equatable, Sendable {
         releaseRatio = try c.decodeIfPresent(Double.self, forKey: .releaseRatio) ?? d.releaseRatio
         if releaseRatio < d.releaseRatio { releaseRatio = d.releaseRatio }  // v1.0.0's 0.6 felt sticky
         strumDebounceMs = try c.decodeIfPresent(Int.self, forKey: .strumDebounceMs) ?? d.strumDebounceMs
+        if strumDebounceMs == 20 { strumDebounceMs = d.strumDebounceMs }  // v1.2.0's default swallowed fast strums
         otherDebounceMs = try c.decodeIfPresent(Int.self, forKey: .otherDebounceMs) ?? d.otherDebounceMs
         tiltHoldMs = try c.decodeIfPresent(Int.self, forKey: .tiltHoldMs) ?? d.tiltHoldMs
         whammyPulse = try c.decodeIfPresent(Bool.self, forKey: .whammyPulse) ?? d.whammyPulse
@@ -104,15 +106,19 @@ public final class InputProcessor {
             events.append(KeyEvent(keyCode: key, down: false))
         }
 
-        for key in orderedKeys() {
-            let wanted = bindings.contains { active.contains($0.key) && $0.value == key }
-            if wanted {
+        // A new strum ends any fret release still waiting on its debounce, so Clone Hero
+        // never sees a lifted fret held during the strum.
+        let keys = orderedKeys()
+        let strumming = keys.contains { isStrumKey($0) && !held.contains($0) && wanted($0) }
+
+        for key in keys {
+            if wanted(key) {
                 releasedAt[key] = nil
                 if !held.contains(key) { held.insert(key); events.append(KeyEvent(keyCode: key, down: true)) }
             } else if held.contains(key) {
                 let since = releasedAt[key] ?? now
                 releasedAt[key] = since
-                if now - since >= debounce(for: key) - 1e-9 {
+                if (strumming && !isStrumKey(key)) || now - since >= debounce(for: key) - 1e-9 {
                     held.remove(key); releasedAt[key] = nil
                     events.append(KeyEvent(keyCode: key, down: false))
                 }
@@ -159,6 +165,10 @@ public final class InputProcessor {
     private func analog(_ input: GuitarInput, _ delta: Int, _ threshold: Int) -> Bool {
         let limit = active.contains(input) ? Double(threshold) * tuning.releaseRatio : Double(threshold)
         return Double(abs(delta)) > limit
+    }
+
+    private func wanted(_ key: UInt16) -> Bool {
+        bindings.contains { active.contains($0.key) && $0.value == key }
     }
 
     private func isStrumKey(_ key: UInt16) -> Bool {

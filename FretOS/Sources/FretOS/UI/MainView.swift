@@ -365,7 +365,7 @@ struct AdvancedPanel: View {
             }
             Panel(title: "TUNING") {
                 Row("Strum debounce", "Raise it if you get double strums.") {
-                    PixelButton(title: "–") { engine.setTuning { $0.strumDebounceMs = max(10, $0.strumDebounceMs - 5) } }
+                    PixelButton(title: "–") { engine.setTuning { $0.strumDebounceMs = max(5, $0.strumDebounceMs - 5) } }
                     Text("\(engine.settings.tuning.strumDebounceMs) MS").font(Theme.pixel(8)).foregroundStyle(Theme.text).frame(width: 60)
                     PixelButton(title: "+") { engine.setTuning { $0.strumDebounceMs = min(50, $0.strumDebounceMs + 5) } }
                 }

@@ -24,7 +24,7 @@
 
 ### Step 1. Download
 
-Go to the **[download page](../../releases/latest)**. Under **Assets**, click **`FretOS-1.2.0.zip`** (the version number may be newer).
+Go to the **[download page](../../releases/latest)**. Under **Assets**, click **`FretOS-1.2.1.zip`** (the version number may be newer).
 
 ### Step 2. Unzip and move to Applications
 
@@ -114,6 +114,7 @@ PS3, PS4 and Wii (with adapter) guitars usually show up as normal game controlle
 | **PAUSED** | Click on the Clone Hero window. FretOS only sends keys to Clone Hero, so a stray strum can't type into other apps. You can turn this off in **Advanced**. |
 | FretOS works but Clone Hero doesn't react | Make sure Clone Hero is using its default keyboard controls, or change the keys in FretOS to match yours. |
 | Double strums | **Advanced > Strum debounce**: raise it by 5 ms. |
+| Fast strums get missed | Update to 1.2.1 or newer. If it still happens, set **Advanced > Strum debounce** to 5 ms. |
 | Star power goes off by itself | Hold the guitar level and click **Advanced > Recalibrate**, or slide **Tilt** to the left. |
 | Whammy is only on or off | macOS doesn't let free apps make real analog controllers. Try **Advanced > Whammy depth (experimental)**. |
 
@@ -144,7 +145,7 @@ Requires Xcode 15 or newer.
 scripts/build-libusb.sh             # once: builds libusb
 scripts/make-signing-identity.sh    # optional, once: free certificate so updates keep permission
 swift test --package-path FretOS
-scripts/make-app.sh 1.2.0           # makes dist/FretOS.app and dist/FretOS-1.2.0.zip
+scripts/make-app.sh 1.2.0           # makes dist/FretOS.app and dist/FretOS-1.2.1.zip
 ```
 
 ## License
